@@ -60,10 +60,13 @@ vi.mock('@supabase/supabase-js', () => ({
 // Mock fs/promises - define inside
 vi.mock('fs/promises', async () => {
   const actual = await vi.importActual<typeof import('fs/promises')>('fs/promises');
+  const writeFile = vi.fn().mockResolvedValue(undefined);
   return {
     ...actual,
     // Default happy path behavior
-    writeFile: vi.fn().mockResolvedValue(undefined)
+    writeFile,
+    // `import { writeFile } from 'fs/promises'` in the route resolves through the default export
+    default: { ...actual, writeFile }
   };
 });
 
@@ -82,6 +85,7 @@ vi.mock('path', async (importOriginal) => { // Keep async factory
 import { NextResponse, NextRequest } from 'next/server';
 // import { createServerClient } from '@supabase/ssr'; // No longer needed
 import { POST } from '../route';
+import * as fsp from 'fs/promises';
 import '@testing-library/jest-dom';
 
 // Mock Next.js headers cookies using vi (Keep if needed by other logic, though route doesn't use it directly)
@@ -145,6 +149,10 @@ describe('POST /api/recraft', () => {
 
     // Verify fetch was called for image download (still possible)
     expect(global.fetch).toHaveBeenCalledWith('https://replicate.delivery/pbxt/abc.../out-0.png');
+    // The image is written through the mocked fs/promises, never to the real public/images directory
+    expect(fsp.writeFile).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(fsp.writeFile).mock.calls[0][0]).toContain('public/images');
+    expect(Buffer.isBuffer(vi.mocked(fsp.writeFile).mock.calls[0][1])).toBe(true);
 
     vi.restoreAllMocks();
   });

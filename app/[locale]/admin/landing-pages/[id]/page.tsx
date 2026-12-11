@@ -22,7 +22,8 @@ import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { useAuth } from '@/components/auth/AuthProvider'
 
 type LandingPage = Database['public']['Tables']['landing_pages']['Row']
-type FormData = z.infer<typeof landingPageSchema>
+type FormInput = z.input<typeof landingPageSchema>
+type FormData = z.output<typeof landingPageSchema>
 
 interface Props {
   params: Promise<{
@@ -41,7 +42,7 @@ export default function LandingPageEditor({ params: paramsPromise }: Props) {
   const { session, isAuthenticated, loading: authLoading } = useAuth()
   const supabase = createClientComponentClient<Database>()
 
-  const methods = useForm<FormData>({
+  const methods = useForm<FormInput, unknown, FormData>({
     resolver: zodResolver(landingPageSchema),
     defaultValues: {
       title: '',

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Harmless placeholders so `next build` can collect page data. Never put real secrets here.
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+      SUPABASE_SERVICE_ROLE_KEY: placeholder
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      GOOGLE_AI_STUDIO_KEY: placeholder
+      GEMINI_API_KEY: placeholder
+      TAVILY_API_KEY: placeholder
+      DATAFORSEO_LOGIN: placeholder
+      DATAFORSEO_PASSWORD: placeholder
+      SENDGRID_API_KEY: SG.placeholder
+      REPLICATE_API_TOKEN: placeholder
+      OPENAI_API_KEY: placeholder
+      TURNSTILE_SECRET_KEY: placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test

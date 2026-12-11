@@ -36,11 +36,11 @@ describe('Button', () => {
   it('applies correct variant classes', () => {
     const { rerender } = render(<Button variant="primary">Primary</Button>)
     const primaryButton = screen.getByRole('button', { name: 'Primary' })
-    expect(primaryButton).toHaveClass('bg-[#8B5CF6] text-white hover:bg-[#7C3AED] dark:hover:bg-[#9F7AEA]')
+    expect(primaryButton).toHaveClass('bg-brand-blue hover:bg-blue-700 text-white')
 
     rerender(<Button variant="secondary">Secondary</Button>)
     const secondaryButton = screen.getByRole('button', { name: 'Secondary' })
-    expect(secondaryButton).toHaveClass('bg-black/[.05] dark:bg-white/[.06] hover:bg-black/[.1] dark:hover:bg-white/[.1]')
+    expect(secondaryButton).toHaveClass('bg-light-background hover:bg-light-card border border-brand-blue text-brand-blue')
 
     rerender(<Button variant="outline">Outline</Button>)
     const outlineButton = screen.getByRole('button', { name: 'Outline' })
@@ -61,7 +61,7 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Custom' })
 
     expect(button).toHaveClass('custom-class')
-    expect(button).toHaveClass('rounded-full') // Base class
+    expect(button).toHaveClass('rounded-md') // Base class
     expect(button).toHaveClass('font-medium') // Base class
     expect(button).toHaveClass('transition-colors') // Base class
   })
@@ -91,7 +91,7 @@ describe('Button', () => {
     render(<Button>Test Button</Button>)
     const button = screen.getByRole('button', { name: 'Test Button' })
     
-    expect(button).toHaveClass('rounded-full')
+    expect(button).toHaveClass('rounded-md')
     expect(button).toHaveClass('font-medium')
     expect(button).toHaveClass('transition-colors')
     expect(button).toHaveClass('inline-flex')

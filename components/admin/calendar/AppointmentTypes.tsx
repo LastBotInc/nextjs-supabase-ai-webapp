@@ -33,7 +33,8 @@ const appointmentTypeSchema = z.object({
   }
 )
 
-type AppointmentTypeFormData = z.infer<typeof appointmentTypeSchema>
+type AppointmentTypeFormInput = z.input<typeof appointmentTypeSchema>
+type AppointmentTypeFormData = z.output<typeof appointmentTypeSchema>
 
 const FORM_STORAGE_KEY = 'appointment-type-form-state'
 
@@ -52,7 +53,7 @@ export default function AppointmentTypes() {
     watch,
     setValue,
     formState: { errors, isSubmitting }
-  } = useForm<AppointmentTypeFormData>({
+  } = useForm<AppointmentTypeFormInput, unknown, AppointmentTypeFormData>({
     resolver: zodResolver(appointmentTypeSchema),
     defaultValues: {
       duration: 30,

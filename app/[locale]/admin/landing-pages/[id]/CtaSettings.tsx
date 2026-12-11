@@ -12,8 +12,8 @@ export default function CtaSettings() {
 
   // Function to get nested error messages
   const getErrorMessage = (name: string) => {
-    const error = get(errors, name);
-    return error ? <p className="text-sm font-medium text-destructive">{error.message?.toString()}</p> : null;
+    const error = get(errors, name) as { message?: unknown } | undefined;
+    return error ? <p className="text-sm font-medium text-destructive">{String(error.message ?? '')}</p> : null;
   };
 
   return (

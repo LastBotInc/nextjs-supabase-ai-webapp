@@ -162,6 +162,7 @@ describe('POST /api/tavily-search', () => {
   it('should perform a regular search successfully', async () => {
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test search' })
     });
     const response = await POST(request);
@@ -170,6 +171,7 @@ describe('POST /api/tavily-search', () => {
     expect(response.status).toBe(200);
     expect(data).toHaveProperty('results');
     expect(data.results[0].title).toBe('Mock Core Result 1');
+    expect(mockGetUser).toHaveBeenCalledWith('test-token'); // Bearer token is verified
     expect(vi.mocked(tavily().search)).toHaveBeenCalledWith('test search', expect.any(Object));
     expect(vi.mocked(tavily().searchContext)).not.toHaveBeenCalled();
   });
@@ -177,6 +179,7 @@ describe('POST /api/tavily-search', () => {
   it('should perform a context search successfully', async () => {
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test context', type: 'context' })
     });
     const response = await POST(request);
@@ -190,10 +193,24 @@ describe('POST /api/tavily-search', () => {
   });
 
 
+  it('should return 401 if the Authorization header is missing', async () => {
+    const request = new NextRequest('http://localhost/api/tavily-search', {
+      method: 'POST',
+      body: JSON.stringify({ query: 'test' })
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(401);
+    const data = await response.json();
+    expect(data).toEqual({ error: 'Missing or invalid authorization header' });
+    expect(mockGetUser).not.toHaveBeenCalled();
+    expect(vi.mocked(tavily().search)).not.toHaveBeenCalled();
+  });
+
   it('should return 401 if user is not authenticated', async () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: null }, error: null }); // Mock no user
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test' })
     });
     const response = await POST(request);
@@ -206,6 +223,7 @@ describe('POST /api/tavily-search', () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: null }, error: new Error('Auth Failed') }); // Mock auth error
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test' })
     });
     const response = await POST(request);
@@ -217,6 +235,7 @@ describe('POST /api/tavily-search', () => {
   it('should return 400 if query is missing', async () => {
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({})
     });
     const response = await POST(request);
@@ -228,6 +247,7 @@ describe('POST /api/tavily-search', () => {
   it('should return 400 if search type is invalid', async () => {
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test', type: 'invalid' })
     });
     const response = await POST(request);
@@ -240,6 +260,7 @@ describe('POST /api/tavily-search', () => {
     vi.mocked(tavily().search).mockRejectedValueOnce(new Error('Tavily Core Error'));
     const request = new NextRequest('http://localhost/api/tavily-search', {
       method: 'POST',
+      headers: { Authorization: 'Bearer test-token' },
       body: JSON.stringify({ query: 'test search' })
     });
     const response = await POST(request);
