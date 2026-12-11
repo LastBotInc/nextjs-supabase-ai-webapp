@@ -7,7 +7,7 @@ export const createBookingSchema = z.object({
   notes: z.string().optional(),
   start_time: z.string().datetime('Invalid start time'),
   end_time: z.string().datetime('Invalid end time'),
-  user_id: z.string().uuid('Invalid user ID')
+  user_id: z.string().guid('Invalid user ID')
 })
 
 export type CreateBookingSchema = z.infer<typeof createBookingSchema> 
