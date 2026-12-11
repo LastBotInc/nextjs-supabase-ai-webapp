@@ -9,9 +9,12 @@ import { createClient } from '@/utils/supabase/client'
 vi.mock('@/utils/supabase/client')
 vi.mock('uuid', () => ({ v4: () => 'mock-uuid' }))
 vi.mock('ua-parser-js', () => ({
-  UAParser: vi.fn().mockImplementation(() => ({
-    getResult: () => ({ device: { type: 'desktop' } })
-  }))
+  // Vitest 4 requires a constructible implementation (`function`/`class`) when the mock is called with `new`
+  UAParser: vi.fn().mockImplementation(function () {
+    return {
+      getResult: () => ({ device: { type: 'desktop' }, browser: {}, os: {} })
+    }
+  })
 }))
 
 // Create a minimal browser-like environment for testing
@@ -19,6 +22,10 @@ const mockWindow = {
   location: {
     pathname: '/test-path',
     href: 'http://localhost/test-path'
+  },
+  screen: {
+    width: 1920,
+    height: 1080
   },
   navigator: {
     userAgent: 'test-agent',
