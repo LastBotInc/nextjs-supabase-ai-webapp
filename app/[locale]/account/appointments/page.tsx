@@ -18,7 +18,8 @@ const appointmentTypeSchema = z.object({
   is_free: z.boolean().default(false),
 })
 
-type AppointmentTypeFormData = z.infer<typeof appointmentTypeSchema>
+type AppointmentTypeFormInput = z.input<typeof appointmentTypeSchema>
+type AppointmentTypeFormData = z.output<typeof appointmentTypeSchema>
 
 export default function AppointmentsPage() {
   const t = useTranslations('Account.appointments')
@@ -33,7 +34,7 @@ export default function AppointmentsPage() {
     reset,
     watch,
     formState: { errors }
-  } = useForm<AppointmentTypeFormData>({
+  } = useForm<AppointmentTypeFormInput, unknown, AppointmentTypeFormData>({
     resolver: zodResolver(appointmentTypeSchema),
     defaultValues: {
       is_free: false,
